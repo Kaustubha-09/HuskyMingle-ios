@@ -4,19 +4,20 @@ struct ProfileView: View {
     @EnvironmentObject var auth: AuthService
     @State private var showSettings = false
 
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
-    private let gold = Color(red: 255/255, green: 215/255, blue: 0)
+    private let huskyRed = Color.huskyRed
+    private let gold = Color.huskyGold
 
     private var moreItems: [(String, String, AnyView)] {
         [
+            ("Circles", "person.3.sequence.fill", AnyView(CirclesView())),
+            ("Courses", "book.fill", AnyView(CoursesView())),
             ("Events", "calendar", AnyView(EventsView())),
             ("Jobs", "briefcase.fill", AnyView(JobsView())),
             ("Communities", "person.3.fill", AnyView(CommunitiesView())),
             ("Notifications", "bell.fill", AnyView(NotificationsView())),
-            ("Gaming", "gamecontroller.fill", AnyView(GamingView())),
             ("Polls", "chart.bar.fill", AnyView(PollsView())),
             ("Q&A", "questionmark.bubble.fill", AnyView(QAView())),
-            ("Courses", "book.fill", AnyView(CoursesView())),
+            ("Gaming", "gamecontroller.fill", AnyView(GamingView())),
             ("Audio Rooms", "waveform", AnyView(AudioView())),
             ("Reels", "play.rectangle.fill", AnyView(ReelsView())),
             ("Live", "antenna.radiowaves.left.and.right", AnyView(LiveView())),
@@ -28,23 +29,27 @@ struct ProfileView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
-                    // Profile header
                     profileHeader
 
                     Divider().padding(.vertical, 8)
 
-                    // Quick stats
-                    statsRow
+                    // Mode switcher — the academic-Bumble mode picker.
+                    ModeSwitcher()
+                        .padding(.vertical, AppTheme.Spacing.xs)
 
                     Divider().padding(.vertical, 8)
 
-                    // Interests
+                    // Followers / Following navigation
+                    if let currentId = auth.currentUser?.id {
+                        followNavRow(currentId: currentId)
+                        Divider().padding(.vertical, 8)
+                    }
+
                     if let interests = auth.currentUser?.profile?.interests, !interests.isEmpty {
                         interestsSection(interests)
                         Divider().padding(.vertical, 8)
                     }
 
-                    // More menu
                     moreSection
                 }
             }
@@ -101,24 +106,43 @@ struct ProfileView: View {
     }
 
     @ViewBuilder
-    private var statsRow: some View {
-        HStack {
-            statItem(label: "Posts", value: "—")
-            Divider().frame(height: 30)
-            statItem(label: "Followers", value: "—")
-            Divider().frame(height: 30)
-            statItem(label: "Following", value: "—")
+    private func followNavRow(currentId: String) -> some View {
+        HStack(spacing: AppTheme.Spacing.sm) {
+            NavigationLink {
+                UserListView(userId: currentId, mode: .followers)
+            } label: {
+                VStack(spacing: 2) {
+                    Image(systemName: "person.2.fill")
+                        .foregroundColor(AppTheme.Colors.primary)
+                    Text("Followers")
+                        .font(AppTheme.Fonts.caption(.semibold))
+                        .foregroundColor(.primary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, AppTheme.Spacing.sm)
+                .background(AppTheme.Colors.primarySoft)
+                .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.md))
+            }
+            .buttonStyle(.plain)
+
+            NavigationLink {
+                UserListView(userId: currentId, mode: .following)
+            } label: {
+                VStack(spacing: 2) {
+                    Image(systemName: "person.fill.checkmark")
+                        .foregroundColor(AppTheme.Colors.primary)
+                    Text("Following")
+                        .font(AppTheme.Fonts.caption(.semibold))
+                        .foregroundColor(.primary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, AppTheme.Spacing.sm)
+                .background(AppTheme.Colors.primarySoft)
+                .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.md))
+            }
+            .buttonStyle(.plain)
         }
         .padding(.horizontal)
-    }
-
-    @ViewBuilder
-    private func statItem(label: String, value: String) -> some View {
-        VStack(spacing: 4) {
-            Text(value).font(.headline)
-            Text(label).font(.caption).foregroundColor(.secondary)
-        }
-        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder

@@ -1,31 +1,26 @@
 import SwiftUI
 
 struct FeedView: View {
-    @State private var posts: [Post] = []
-    @State private var isLoading = false
-    @State private var errorMessage: String?
+    @StateObject private var vm = FeedViewModel()
     @State private var showNewPost = false
-
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
-    private let gold = Color(red: 255/255, green: 215/255, blue: 0)
 
     var body: some View {
         NavigationStack {
             Group {
-                if isLoading && posts.isEmpty {
+                if vm.isLoading && vm.posts.isEmpty {
                     ProgressView("Loading feed...")
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else if let error = errorMessage, posts.isEmpty {
+                } else if let error = vm.errorMessage, vm.posts.isEmpty {
                     ContentUnavailableView {
                         Label("Failed to load", systemImage: "exclamationmark.triangle")
                     } description: {
                         Text(error)
                     } actions: {
-                        Button("Retry") { Task { await loadFeed() } }
+                        Button("Retry") { Task { await vm.loadFeed() } }
                             .buttonStyle(.borderedProminent)
-                            .tint(huskyRed)
+                            .tint(AppTheme.Colors.primary)
                     }
-                } else if posts.isEmpty {
+                } else if vm.posts.isEmpty {
                     ContentUnavailableView(
                         "No Posts Yet",
                         systemImage: "doc.richtext",
@@ -33,16 +28,25 @@ struct FeedView: View {
                     )
                 } else {
                     ScrollView {
-                        LazyVStack(spacing: 12) {
-                            ForEach(posts) { post in
-                                PostCardView(post: post)
-                                    .padding(.horizontal)
+                        LazyVStack(spacing: AppTheme.Spacing.sm, pinnedViews: [.sectionHeaders]) {
+                            // Stories rail always visible at the top.
+                            StoriesRingView()
+                            Divider()
+
+                            ForEach(vm.posts) { post in
+                                NavigationLink {
+                                    PostDetailView(post: post)
+                                } label: {
+                                    PostCardView(post: post)
+                                        .padding(.horizontal)
+                                }
+                                .buttonStyle(.plain)
                             }
                         }
-                        .padding(.vertical, 8)
+                        .padding(.vertical, AppTheme.Spacing.xs)
                     }
                     .refreshable {
-                        await loadFeed()
+                        await vm.loadFeed()
                     }
                 }
             }
@@ -50,57 +54,35 @@ struct FeedView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    HStack(spacing: 6) {
-                        ZStack {
-                            Circle().fill(huskyRed).frame(width: 28, height: 28)
-                            Text("HM").font(.caption.bold()).foregroundColor(gold)
-                        }
+                    HStack(spacing: 8) {
+                        HuskyMingleLogoView(size: 28, showWordmark: false)
                         Text("Feed")
-                            .font(.headline)
-                            .foregroundColor(huskyRed)
+                            .font(AppTheme.Fonts.headline())
+                            .foregroundColor(AppTheme.Colors.primary)
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    HStack(spacing: 16) {
+                    HStack(spacing: AppTheme.Spacing.md) {
                         Button {
                             showNewPost = true
                         } label: {
                             Image(systemName: "square.and.pencil")
-                                .foregroundColor(huskyRed)
+                                .foregroundColor(AppTheme.Colors.primary)
                         }
                         NavigationLink {
                             NotificationsView()
                         } label: {
                             Image(systemName: "bell")
-                                .foregroundColor(huskyRed)
+                                .foregroundColor(AppTheme.Colors.primary)
                         }
                     }
                 }
             }
         }
-        .task { await loadFeed() }
+        .task { await vm.loadFeed() }
         .sheet(isPresented: $showNewPost) {
-            NewPostView { await loadFeed() }
+            NewPostView { await vm.loadFeed() }
         }
-    }
-
-    private func loadFeed() async {
-        isLoading = true
-        errorMessage = nil
-        do {
-            // Try paginated response first
-            let response: PostsResponse = try await APIService.shared.get("/posts/feed?limit=20")
-            posts = response.resolved
-        } catch {
-            // Try direct array
-            do {
-                let directPosts: [Post] = try await APIService.shared.get("/posts/feed?limit=20")
-                posts = directPosts
-            } catch {
-                errorMessage = error.localizedDescription
-            }
-        }
-        isLoading = false
     }
 }
 
@@ -113,16 +95,14 @@ struct NewPostView: View {
     @State private var errorMessage: String?
     let onSuccess: () async -> Void
 
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
-
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
                 TextEditor(text: $content)
                     .font(.body)
                     .padding(8)
                     .background(Color(.systemGray6))
-                    .cornerRadius(12)
+                    .cornerRadius(AppTheme.Radius.md)
                     .frame(minHeight: 150)
                     .overlay(
                         Group {
@@ -146,7 +126,8 @@ struct NewPostView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") { dismiss() }.foregroundColor(huskyRed)
+                    Button("Cancel") { dismiss() }
+                        .foregroundColor(AppTheme.Colors.primary)
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
@@ -157,7 +138,8 @@ struct NewPostView: View {
                         } else {
                             Text("Post").bold().foregroundColor(.white)
                                 .padding(.horizontal, 14).padding(.vertical, 7)
-                                .background(huskyRed).cornerRadius(20)
+                                .background(AppTheme.Colors.primary)
+                                .cornerRadius(AppTheme.Radius.pill)
                         }
                     }
                     .disabled(content.isEmpty || isLoading)
