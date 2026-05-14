@@ -17,8 +17,13 @@ struct MatchUser: Codable, Identifiable {
         name ?? username ?? "Husky"
     }
 
+    /// Match score normalized to 0…100.
+    /// The backend has shipped both shapes over time — early seeds emit a 0..1 fraction,
+    /// newer entries emit a 0..100 percentage. We detect by magnitude and clamp.
     var matchPercentage: Int {
-        Int((matchScore ?? 0) * 100)
+        let raw = matchScore ?? 0
+        let pct = raw <= 1.0 ? raw * 100 : raw
+        return max(0, min(100, Int(pct.rounded())))
     }
 
     var initials: String {
@@ -31,7 +36,7 @@ struct MatchUser: Codable, Identifiable {
     }
 }
 
-struct MatchesResponse: Decodable {
+struct MatchesResponse: ListResponse {
     let recommendations: [MatchUser]?
     let matches: [MatchUser]?
     let data: [MatchUser]?
@@ -52,7 +57,7 @@ struct Community: Codable, Identifiable {
     let isJoined: Bool?
 }
 
-struct CommunitiesResponse: Decodable {
+struct CommunitiesResponse: ListResponse {
     let communities: [Community]?
     let data: [Community]?
     let items: [Community]?
@@ -73,7 +78,7 @@ struct MarketplaceItem: Codable, Identifiable {
     let category: String?
 }
 
-struct MarketplaceResponse: Decodable {
+struct MarketplaceResponse: ListResponse {
     let items: [MarketplaceItem]?
     let data: [MarketplaceItem]?
     let listings: [MarketplaceItem]?
@@ -99,7 +104,7 @@ struct PollOption: Codable, Identifiable {
     let voteCount: Int?
 }
 
-struct PollsResponse: Decodable {
+struct PollsResponse: ListResponse {
     let polls: [Poll]?
     let data: [Poll]?
     let items: [Poll]?
@@ -121,7 +126,7 @@ struct QAPost: Codable, Identifiable {
     let isAnswered: Bool?
 }
 
-struct QAResponse: Decodable {
+struct QAResponse: ListResponse {
     let questions: [QAPost]?
     let data: [QAPost]?
     let items: [QAPost]?
@@ -143,7 +148,7 @@ struct Course: Codable, Identifiable {
     let tags: [String]?
 }
 
-struct CoursesResponse: Decodable {
+struct CoursesResponse: ListResponse {
     let courses: [Course]?
     let data: [Course]?
     let items: [Course]?
@@ -163,7 +168,7 @@ struct AudioRoom: Codable, Identifiable {
     let tags: [String]?
 }
 
-struct AudioResponse: Decodable {
+struct AudioResponse: ListResponse {
     let rooms: [AudioRoom]?
     let data: [AudioRoom]?
     let items: [AudioRoom]?
@@ -184,7 +189,7 @@ struct Reel: Codable, Identifiable {
     let viewCount: Int?
 }
 
-struct ReelsResponse: Decodable {
+struct ReelsResponse: ListResponse {
     let reels: [Reel]?
     let data: [Reel]?
     let items: [Reel]?
@@ -204,7 +209,7 @@ struct LiveStream: Codable, Identifiable {
     let isActive: Bool?
 }
 
-struct LiveStreamsResponse: Decodable {
+struct LiveStreamsResponse: ListResponse {
     let streams: [LiveStream]?
     let data: [LiveStream]?
     let items: [LiveStream]?
@@ -223,7 +228,7 @@ struct BookmarkItem: Codable, Identifiable {
     let createdAt: String?
 }
 
-struct BookmarksResponse: Decodable {
+struct BookmarksResponse: ListResponse {
     let bookmarks: [BookmarkItem]?
     let data: [BookmarkItem]?
     let items: [BookmarkItem]?
@@ -245,7 +250,7 @@ struct GamingItem: Codable, Identifiable {
     let tags: [String]?
 }
 
-struct GamingResponse: Decodable {
+struct GamingResponse: ListResponse {
     let games: [GamingItem]?
     let sessions: [GamingItem]?
     let data: [GamingItem]?
@@ -264,7 +269,7 @@ struct SearchResult: Codable, Identifiable {
     let imageUrl: String?
 }
 
-struct SearchResponse: Decodable {
+struct SearchResponse: ListResponse {
     let results: [SearchResult]?
     let data: [SearchResult]?
     let users: [SearchResult]?
