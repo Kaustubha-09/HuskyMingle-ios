@@ -67,7 +67,7 @@ private struct CurrentUserResponse: Decodable {
 }
 
 @MainActor
-class AuthService: ObservableObject {
+final class AuthService: ObservableObject {
     @Published var isLoggedIn = false
     @Published var currentUser: User?
     @Published var needsOnboarding = false
@@ -76,6 +76,15 @@ class AuthService: ObservableObject {
 
     private let api = APIService.shared
     private let store = TokenStore.shared
+
+    init() {
+        // Wire the API's 401 callback to a guaranteed signout.
+        // Any expired-session response now routes the user back to LoginView
+        // instead of surfacing a confusing "HTTP 401" error.
+        api.onUnauthorized = { [weak self] in
+            self?.forceLogout()
+        }
+    }
 
     // MARK: - Login
 
@@ -140,27 +149,23 @@ class AuthService: ObservableObject {
         let body = OnboardingRequest(interests: interests, skills: skills, languages: languages)
         let _: GenericResponse = try await api.patch("/users/onboarding", body: body)
 
-        if let profile = currentUser?.profile {
-            // Update local user profile to reflect onboarding complete
-            currentUser = User(
-                id: currentUser?.id ?? "",
-                email: currentUser?.email ?? "",
-                username: currentUser?.username ?? "",
-                profile: UserProfile(
-                    name: profile.name,
-                    avatar: profile.avatar,
-                    university: profile.university,
-                    major: profile.major,
-                    interests: interests,
-                    skills: skills,
-                    languages: languages,
-                    bio: profile.bio,
-                    hasOnboarded: true
-                )
-            )
-        }
+        // Refresh from server so the local user matches what the backend now thinks
+        // is true — avoids reconstructing identity from possibly-nil cached fields.
+        await loadCurrentUser()
+        needsOnboarding = !(currentUser?.profile?.hasOnboarded ?? false)
+        isLoggedIn = true
+    }
 
+    /// Marks onboarding as locally complete without contacting the server.
+    /// Lives here (not in the View) so that all auth state mutations stay in one place.
+    func skipOnboarding() {
         needsOnboarding = false
+        isLoggedIn = true
+    }
+
+    /// Called after email verification succeeds. Routes the user into onboarding.
+    func beginOnboardingAfterVerification() {
+        needsOnboarding = true
         isLoggedIn = true
     }
 
@@ -172,6 +177,12 @@ class AuthService: ObservableObject {
         isLoggedIn = false
         needsOnboarding = false
         errorMessage = nil
+    }
+
+    /// Called when the API encounters a 401. Same as `logout` but signals to the user.
+    private func forceLogout() {
+        logout()
+        errorMessage = "Your session expired. Please sign in again."
     }
 
     // MARK: - Restore Session
@@ -202,7 +213,6 @@ class AuthService: ObservableObject {
                 store.userId = id
             }
         } catch {
-            // If loading profile fails, keep existing user or clear
             if currentUser == nil {
                 store.clear()
             }

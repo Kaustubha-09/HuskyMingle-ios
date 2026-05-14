@@ -1,54 +1,54 @@
 import Foundation
 
-class TokenStore {
+/// Auth credential store. Tokens and user id live in the Keychain;
+/// a one-time migration pulls forward any previously-saved UserDefaults values.
+final class TokenStore {
     static let shared = TokenStore()
 
-    private let accessTokenKey = "hm_access_token"
-    private let refreshTokenKey = "hm_refresh_token"
-    private let userIdKey = "hm_user_id"
+    private enum Keys {
+        static let accessToken  = "hm_access_token"
+        static let refreshToken = "hm_refresh_token"
+        static let userId       = "hm_user_id"
+        static let didMigrate   = "hm_keychain_migration_v1"
+    }
 
-    private init() {}
+    private init() {
+        migrateFromUserDefaultsIfNeeded()
+    }
 
     var accessToken: String? {
-        get { UserDefaults.standard.string(forKey: accessTokenKey) }
-        set {
-            if let value = newValue {
-                UserDefaults.standard.set(value, forKey: accessTokenKey)
-            } else {
-                UserDefaults.standard.removeObject(forKey: accessTokenKey)
-            }
-        }
+        get { KeychainStore.get(Keys.accessToken) }
+        set { KeychainStore.set(newValue, for: Keys.accessToken) }
     }
 
     var refreshToken: String? {
-        get { UserDefaults.standard.string(forKey: refreshTokenKey) }
-        set {
-            if let value = newValue {
-                UserDefaults.standard.set(value, forKey: refreshTokenKey)
-            } else {
-                UserDefaults.standard.removeObject(forKey: refreshTokenKey)
-            }
-        }
+        get { KeychainStore.get(Keys.refreshToken) }
+        set { KeychainStore.set(newValue, for: Keys.refreshToken) }
     }
 
     var userId: String? {
-        get { UserDefaults.standard.string(forKey: userIdKey) }
-        set {
-            if let value = newValue {
-                UserDefaults.standard.set(value, forKey: userIdKey)
-            } else {
-                UserDefaults.standard.removeObject(forKey: userIdKey)
-            }
-        }
+        get { KeychainStore.get(Keys.userId) }
+        set { KeychainStore.set(newValue, for: Keys.userId) }
     }
+
+    var hasToken: Bool { accessToken != nil }
 
     func clear() {
-        accessToken = nil
-        refreshToken = nil
-        userId = nil
+        KeychainStore.delete(Keys.accessToken)
+        KeychainStore.delete(Keys.refreshToken)
+        KeychainStore.delete(Keys.userId)
     }
 
-    var hasToken: Bool {
-        accessToken != nil
+    private func migrateFromUserDefaultsIfNeeded() {
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: Keys.didMigrate) else { return }
+
+        for key in [Keys.accessToken, Keys.refreshToken, Keys.userId] {
+            if let legacy = defaults.string(forKey: key), !legacy.isEmpty {
+                KeychainStore.set(legacy, for: key)
+                defaults.removeObject(forKey: key)
+            }
+        }
+        defaults.set(true, forKey: Keys.didMigrate)
     }
 }
