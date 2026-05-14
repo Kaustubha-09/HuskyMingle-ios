@@ -4,8 +4,10 @@ struct SettingsView: View {
     @EnvironmentObject var auth: AuthService
     @Environment(\.dismiss) var dismiss
     @State private var showLogoutConfirm = false
+    @State private var biometricEnabled: Bool = BiometricSettings.isEnabled
 
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
+    private let bio = BiometricService.shared
 
     var body: some View {
         NavigationStack {
@@ -20,6 +22,25 @@ struct SettingsView: View {
                     settingsRow(icon: "paintbrush.fill", title: "Appearance", color: .purple) {}
                     settingsRow(icon: "globe", title: "Language", color: .green) {}
                     settingsRow(icon: "accessibility", title: "Accessibility", color: .teal) {}
+                }
+
+                if bio.isAvailable {
+                    Section("Security") {
+                        Toggle(isOn: $biometricEnabled) {
+                            HStack(spacing: AppTheme.Spacing.sm) {
+                                Image(systemName: bio.systemImage)
+                                    .foregroundColor(.white)
+                                    .frame(width: 28, height: 28)
+                                    .background(AppTheme.Colors.primary)
+                                    .cornerRadius(6)
+                                Text("Require \(bio.displayName)")
+                            }
+                        }
+                        .onChange(of: biometricEnabled) { _, newValue in
+                            BiometricSettings.isEnabled = newValue
+                            HapticService.trigger(newValue ? .success : .selection)
+                        }
+                    }
                 }
 
                 Section("About") {
