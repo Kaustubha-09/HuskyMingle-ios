@@ -6,7 +6,7 @@ struct QAView: View {
     @State private var errorMessage: String?
     @State private var searchText = ""
 
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
 
     var filtered: [QAPost] {
         guard !searchText.isEmpty else { return questions }
@@ -56,7 +56,7 @@ struct QAView: View {
 
 struct QARowView: View {
     let qa: QAPost
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {

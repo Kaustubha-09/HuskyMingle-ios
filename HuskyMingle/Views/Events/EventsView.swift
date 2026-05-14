@@ -6,8 +6,8 @@ struct EventsView: View {
     @State private var errorMessage: String?
     @State private var rsvpedIds: Set<String> = []
 
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
-    private let gold = Color(red: 255/255, green: 215/255, blue: 0)
+    private let huskyRed = Color.huskyRed
+    private let gold = Color.huskyGold
 
     var body: some View {
         Group {
@@ -78,7 +78,7 @@ struct EventRowView: View {
     let isRsvped: Bool
     let onRSVP: () async -> Void
 
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -88,7 +88,7 @@ struct EventRowView: View {
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(2)
                     HStack(spacing: 12) {
-                        if let date = event.startDate {
+                        if event.startDate != nil {
                             Label(event.formattedDate, systemImage: "calendar")
                                 .font(.caption)
                                 .foregroundColor(.secondary)

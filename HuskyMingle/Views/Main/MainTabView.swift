@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct MainTabView: View {
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
 
     var body: some View {
         TabView {

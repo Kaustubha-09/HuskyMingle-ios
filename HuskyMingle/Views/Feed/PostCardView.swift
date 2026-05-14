@@ -2,7 +2,7 @@ import SwiftUI
 
 struct PostCardView: View {
     let post: Post
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -95,19 +95,4 @@ struct PostCardView: View {
     }
 }
 
-struct AvatarView: View {
-    let initials: String
-    let size: CGFloat
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
-    private let gold = Color(red: 255/255, green: 215/255, blue: 0)
-
-    var body: some View {
-        ZStack {
-            Circle().fill(huskyRed)
-            Text(initials)
-                .font(.system(size: size * 0.35, weight: .bold))
-                .foregroundColor(gold)
-        }
-        .frame(width: size, height: size)
-    }
-}
+// AvatarView lives in DesignSystem.swift

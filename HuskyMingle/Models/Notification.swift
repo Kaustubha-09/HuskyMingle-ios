@@ -22,7 +22,7 @@ struct HMNotification: Codable, Identifiable {
     }
 }
 
-struct NotificationsResponse: Decodable {
+struct NotificationsResponse: ListResponse {
     let notifications: [HMNotification]?
     let data: [HMNotification]?
     let items: [HMNotification]?

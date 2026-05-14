@@ -5,7 +5,7 @@ struct BookmarksView: View {
     @State private var isLoading = false
     @State private var errorMessage: String?
 
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
 
     var body: some View {
         Group {
@@ -52,7 +52,7 @@ struct BookmarksView: View {
 
 struct BookmarkRowView: View {
     let bookmark: BookmarkItem
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
 
     var icon: String {
         switch bookmark.type?.lowercased() {

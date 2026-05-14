@@ -5,7 +5,7 @@ struct AudioView: View {
     @State private var isLoading = false
     @State private var errorMessage: String?
 
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
 
     var body: some View {
         Group {
@@ -54,7 +54,7 @@ struct AudioView: View {
 
 struct AudioRoomCard: View {
     let room: AudioRoom
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {

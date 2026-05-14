@@ -10,8 +10,8 @@ struct OnboardingView: View {
     @State private var isLoading = false
     @State private var errorMessage: String?
 
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
-    private let gold = Color(red: 255/255, green: 215/255, blue: 0)
+    private let huskyRed = Color.huskyRed
+    private let gold = Color.huskyGold
 
     private let interestOptions = [
         "Machine Learning", "Web Dev", "Mobile Apps", "Data Science",
@@ -172,8 +172,7 @@ struct OnboardingView: View {
     }
 
     private func skipOnboarding() {
-        auth.needsOnboarding = false
-        auth.isLoggedIn = true
+        auth.skipOnboarding()
     }
 
     private func finishOnboarding() async {

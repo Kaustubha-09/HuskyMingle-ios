@@ -32,7 +32,7 @@ struct Conversation: Codable, Identifiable {
     }
 }
 
-struct ConversationsResponse: Decodable {
+struct ConversationsResponse: ListResponse {
     let conversations: [Conversation]?
     let data: [Conversation]?
     let items: [Conversation]?
@@ -42,7 +42,7 @@ struct ConversationsResponse: Decodable {
     }
 }
 
-struct MessagesResponse: Decodable {
+struct MessagesResponse: ListResponse {
     let messages: [Message]?
     let data: [Message]?
     let items: [Message]?

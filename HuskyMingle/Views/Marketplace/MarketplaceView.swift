@@ -6,9 +6,6 @@ struct MarketplaceView: View {
     @State private var errorMessage: String?
     @State private var searchText = ""
 
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
-    private let gold = Color(red: 255/255, green: 215/255, blue: 0)
-
     var filtered: [MarketplaceItem] {
         guard !searchText.isEmpty else { return items }
         return items.filter { $0.title.localizedCaseInsensitiveContains(searchText) }
@@ -18,22 +15,29 @@ struct MarketplaceView: View {
         NavigationStack {
             Group {
                 if isLoading && items.isEmpty {
-                    ProgressView("Loading marketplace...").frame(maxWidth: .infinity, maxHeight: .infinity)
+                    ProgressView("Loading marketplace...")
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if let error = errorMessage, items.isEmpty {
                     ContentUnavailableView {
                         Label("Failed to Load", systemImage: "storefront")
                     } description: { Text(error) } actions: {
                         Button("Retry") { Task { await load() } }
-                            .buttonStyle(.borderedProminent).tint(huskyRed)
+                            .buttonStyle(.borderedProminent).tint(AppTheme.Colors.primary)
                     }
                 } else if filtered.isEmpty {
                     ContentUnavailableView("No Listings", systemImage: "storefront",
                                            description: Text("Be the first to list something!"))
                 } else {
                     ScrollView {
-                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
+                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())],
+                                  spacing: AppTheme.Spacing.md) {
                             ForEach(filtered) { item in
-                                MarketplaceCard(item: item)
+                                NavigationLink {
+                                    MarketplaceItemView(item: item)
+                                } label: {
+                                    MarketplaceCard(item: item)
+                                }
+                                .buttonStyle(.plain)
                             }
                         }
                         .padding()
@@ -47,7 +51,8 @@ struct MarketplaceView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button { } label: {
-                        Image(systemName: "plus.circle.fill").foregroundColor(huskyRed)
+                        Image(systemName: "plus.circle.fill")
+                            .foregroundColor(AppTheme.Colors.primary)
                     }
                 }
             }
@@ -58,33 +63,42 @@ struct MarketplaceView: View {
     private func load() async {
         isLoading = true; errorMessage = nil
         do {
-            let r: MarketplaceResponse = try await APIService.shared.get("/marketplace")
-            items = r.resolved
+            items = try await APIService.shared.getList(MarketplaceResponse.self, path: "/marketplace")
         } catch {
-            do {
-                let d: [MarketplaceItem] = try await APIService.shared.get("/marketplace")
-                items = d
-            } catch { errorMessage = error.localizedDescription }
+            errorMessage = error.localizedDescription
         }
         isLoading = false
     }
 }
 
+// MARK: - Card
+
 struct MarketplaceCard: View {
     let item: MarketplaceItem
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
             ZStack {
-                RoundedRectangle(cornerRadius: 10).fill(Color(.systemGray6)).frame(height: 110)
-                Image(systemName: "photo.fill").font(.system(size: 32)).foregroundColor(.secondary)
+                RoundedRectangle(cornerRadius: AppTheme.Radius.md)
+                    .fill(Color(.systemGray6))
+                    .frame(height: 110)
+
+                AsyncCachedImage(urlString: item.imageUrl) {
+                    Image(systemName: "photo.fill")
+                        .font(.system(size: 32))
+                        .foregroundColor(.secondary)
+                }
+                .frame(height: 110)
+                .clipped()
+                .cornerRadius(AppTheme.Radius.md)
             }
+
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.title).font(.caption.weight(.semibold)).lineLimit(2)
                 if let price = item.price {
                     Text(String(format: "$%.2f", price))
-                        .font(.subheadline.weight(.bold)).foregroundColor(huskyRed)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundColor(AppTheme.Colors.primary)
                 }
                 if let condition = item.condition {
                     Text(condition).font(.caption2).foregroundColor(.secondary)
@@ -94,10 +108,10 @@ struct MarketplaceCard: View {
                 }
             }
             .padding(.horizontal, 6)
-            .padding(.bottom, 8)
+            .padding(.bottom, AppTheme.Spacing.xs)
         }
-        .background(Color(.systemBackground))
-        .cornerRadius(12)
+        .background(AppTheme.Colors.surface)
+        .cornerRadius(AppTheme.Radius.md)
         .shadow(color: .black.opacity(0.06), radius: 5, x: 0, y: 1)
     }
 }

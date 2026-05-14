@@ -8,8 +8,8 @@ struct LoginView: View {
     @State private var errorMessage: String?
     @State private var isLoading = false
 
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
-    private let gold = Color(red: 255/255, green: 215/255, blue: 0)
+    private let huskyRed = Color.huskyRed
+    private let gold = Color.huskyGold
 
     var body: some View {
         NavigationStack {

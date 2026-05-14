@@ -6,7 +6,7 @@ struct JobsView: View {
     @State private var errorMessage: String?
     @State private var searchText = ""
 
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
 
     var filteredJobs: [Job] {
         guard !searchText.isEmpty else { return jobs }
@@ -66,7 +66,7 @@ struct JobsView: View {
 
 struct JobRowView: View {
     let job: Job
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {

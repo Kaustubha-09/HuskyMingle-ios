@@ -6,7 +6,7 @@ struct ConversationsView: View {
     @State private var errorMessage: String?
     @State private var searchText = ""
 
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
 
     var filtered: [Conversation] {
         guard !searchText.isEmpty else { return conversations }
@@ -77,7 +77,7 @@ struct ConversationsView: View {
 
 struct ConversationRowView: View {
     let conversation: Conversation
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
 
     var body: some View {
         HStack(spacing: 12) {

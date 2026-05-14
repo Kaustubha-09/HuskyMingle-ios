@@ -6,7 +6,7 @@ struct PollsView: View {
     @State private var errorMessage: String?
     @State private var votedPollIds: Set<String> = []
 
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
 
     var body: some View {
         Group {
@@ -71,7 +71,7 @@ struct PollCardView: View {
     let hasVoted: Bool
     let onVote: (String) async -> Void
 
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {

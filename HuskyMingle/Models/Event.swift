@@ -28,7 +28,7 @@ struct Event: Codable, Identifiable {
     }
 }
 
-struct EventsResponse: Decodable {
+struct EventsResponse: ListResponse {
     let events: [Event]?
     let data: [Event]?
     let items: [Event]?

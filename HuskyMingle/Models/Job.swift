@@ -18,7 +18,7 @@ struct Job: Codable, Identifiable {
     }
 }
 
-struct JobsResponse: Decodable {
+struct JobsResponse: ListResponse {
     let jobs: [Job]?
     let data: [Job]?
     let items: [Job]?

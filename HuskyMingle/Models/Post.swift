@@ -26,7 +26,7 @@ struct Post: Codable, Identifiable {
     }
 }
 
-struct PostsResponse: Decodable {
+struct PostsResponse: ListResponse {
     let posts: [Post]?
     let data: [Post]?
     let items: [Post]?

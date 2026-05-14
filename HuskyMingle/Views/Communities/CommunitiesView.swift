@@ -6,7 +6,7 @@ struct CommunitiesView: View {
     @State private var errorMessage: String?
     @State private var joinedIds: Set<String> = []
 
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
 
     var body: some View {
         Group {
@@ -66,7 +66,7 @@ struct CommunityRowView: View {
     let community: Community
     let isJoined: Bool
     let onJoin: () async -> Void
-    private let huskyRed = Color(red: 139/255, green: 0, blue: 0)
+    private let huskyRed = Color.huskyRed
 
     var body: some View {
         HStack(spacing: 12) {
