@@ -117,11 +117,3 @@ See [roadmap.md](roadmap.md). Top three: backend wire-up for Stories/Circles (sw
 ## GitHub Description (160 chars)
 
 > Native SwiftUI iOS client for HuskyMingle — campus super-app with smart matching, Stories, threaded posts, Circles, NEU courses, marketplace. iOS 17 · zero deps.
-
-## Resume Bullets
-
-- **Architected and shipped a native iOS client (Swift, SwiftUI, MVVM, async/await)** for a campus social platform consuming a shared NestJS REST API — 5,000+ LOC, 30+ screens, zero third-party dependencies.
-- **Hardened the auth path** by migrating tokens from `UserDefaults` to the iOS Keychain with `AccessibleAfterFirstUnlockThisDeviceOnly`, scoping ATS to localhost only, adding a Face ID / Touch ID app-lock via `LocalAuthentication`, and centralizing 401 handling.
-- **Eliminated cross-cutting duplication** by introducing a `ListResponse` associated-type protocol and a generic `getList<Wrapper: ListResponse>` helper — collapsed 14 duplicate response-wrapper fallback blocks into one and removed 26 hardcoded brand-color declarations via a single `AppTheme` namespace.
-- **Shipped Stories, NEU course catalog, and private Circles end-to-end** with `PhotosPicker`, `Documents/`-backed JPEG persistence, `@AppStorage`, and a 24-hour automatic reap — designed as a client-side seam so backend wire-up requires zero view changes.
-- **Documented the engineering story** with ADRs, an architecture diagram, a roadmap, a portfolio case study, and an honest limitations doc — making the project legible to recruiters and reviewers.

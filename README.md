@@ -342,18 +342,6 @@ See [docs/roadmap.md](docs/roadmap.md). Top three: backend wire-up for Stories/C
 - Single `AuthService` instance app-wide — no field/init double-construction.
 - Match percentage clamped to `[0, 100]` regardless of backend shape.
 
-## Interview Talking Points
-
-**Keychain vs. UserDefaults** — JWTs in `UserDefaults` travel in device backups and iCloud Key-Value Store by default. Keychain with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` restricts access to this device, this install, after first unlock — the tightest security class that still allows background refresh. The one-time migration on launch moves any legacy `UserDefaults` token into Keychain transparently, then deletes the original.
-
-**`@MainActor` ViewModels** — All state mutations and `URLSession` completions are dispatched on the main actor. This eliminates the `DispatchQueue.main.async {}` boilerplate that plagues completion-handler code and makes the threading contract explicit at the type boundary — the Swift compiler enforces it, not runtime assertions.
-
-**Zero third-party dependencies** — No SPM, no CocoaPods, no Carthage. The image cache is a thin `NSCache<NSURL, UIImage>` wrapper with a background `URLSession` loader. The tradeoff: I rebuild image caching that Kingfisher gives for free, but the binary is ~4 MB smaller, the cold-start has no framework initialization path, and there are no transitive CVEs to audit.
-
-**Defensive match score decoding** — The backend has returned both `0..1` fractional and `0..100` percentage shapes across API versions. Rather than trust the current shape, `ExploreViewModel` detects magnitude: if `score <= 1.0`, multiply by 100; otherwise clamp to `[0, 100]`. This is documented in the model as a schema-drift guard, not a magic number.
-
----
-
 ## License
 
 [MIT](LICENSE)
