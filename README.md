@@ -342,17 +342,6 @@ See [docs/roadmap.md](docs/roadmap.md). Top three: backend wire-up for Stories/C
 - Single `AuthService` instance app-wide — no field/init double-construction.
 - Match percentage clamped to `[0, 100]` regardless of backend shape.
 
----
-
-## Resume Bullets
-
-- Built a native iOS client in **Swift + SwiftUI** (iOS 17+) for a campus social platform with 20+ authenticated surfaces, using zero external dependencies — URLSession, Security framework, LocalAuthentication only
-- Implemented **Keychain-backed JWT storage** (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`) with a one-time migration from `UserDefaults`, eliminating token exposure to iCloud sync and device backups
-- Architected a **`@MainActor` MVVM layer** where `ObservableObject` ViewModels own all async `URLSession` calls via `async/await` structured concurrency — no `Combine` pipelines, no completion-handler bridges, no logic in `View`
-- Shipped a **brand design system** in `AppTheme.swift` (Colors, Fonts, Spacing, Radius, Shadow namespaces + `.themeCard()` / `.primaryButton()` modifiers) enforced as a zero-hex-literal policy across 40+ view files
-
----
-
 ## Interview Talking Points
 
 **Keychain vs. UserDefaults** — JWTs in `UserDefaults` travel in device backups and iCloud Key-Value Store by default. Keychain with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` restricts access to this device, this install, after first unlock — the tightest security class that still allows background refresh. The one-time migration on launch moves any legacy `UserDefaults` token into Keychain transparently, then deletes the original.
